@@ -1,0 +1,38 @@
+{
+  "name": "ar-learning-platform",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev:https",
+    "dev:https": "concurrently \"npm run dev:realtime:https\" \"npm run dev:web:https\"",
+    "dev:http": "concurrently \"npm run dev:realtime:http\" \"npm run dev:web:http\"",
+    "dev:full": "npm run dev:full:https",
+    "dev:full:https": "concurrently \"npm run dev:realtime:https\" \"npm run dev:web:https\" \"npm run dev:ml:https\"",
+    "dev:full:http": "concurrently \"npm run dev:realtime:http\" \"npm run dev:web:http\" \"npm run dev:ml:http\"",
+    "dev:web": "npm run dev:web:https",
+    "dev:web:https": "npm --workspace @ar/web run dev:https",
+    "dev:web:http": "npm --workspace @ar/web run dev:http",
+    "dev:realtime": "npm run dev:realtime:https",
+    "dev:realtime:https": "TLS_ENABLED=true TLS_KEY_PATH=../../certs/dev-key.pem TLS_CERT_PATH=../../certs/dev-cert.pem npm --workspace @ar/realtime run dev",
+    "dev:realtime:http": "npm --workspace @ar/realtime run dev",
+    "dev:ml": "npm run dev:ml:https",
+    "dev:ml:https": "cd apps/ml-api && uvicorn app.main:app --reload --host 0.0.0.0 --port 8000 --ssl-keyfile ../../certs/dev-key.pem --ssl-certfile ../../certs/dev-cert.pem",
+    "dev:ml:http": "cd apps/ml-api && uvicorn app.main:app --reload --host 0.0.0.0 --port 8000",
+    "cert:generate": "bash ./scripts/generate-dev-cert.sh",
+    "build": "npm run build:shared && npm run build:realtime && npm run build:web",
+    "build:shared": "npm --workspace @ar/shared run build",
+    "build:realtime": "npm --workspace @ar/realtime run build",
+    "build:web": "npm --workspace @ar/web run build",
+    "typecheck": "npm run typecheck:shared && npm run typecheck:realtime && npm run typecheck:web",
+    "typecheck:shared": "npm --workspace @ar/shared run typecheck",
+    "typecheck:realtime": "npm --workspace @ar/realtime run typecheck",
+    "typecheck:web": "npm --workspace @ar/web run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
